@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Les tâches de Thomas</title>
+  <style>
+    :root {
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #242d29;
+      background: #e9eee8;
+      --accent: #265746;
+      --border: #d3ded5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(20px, 8vh, 85px) 16px 32px; }
+    main { max-width: 720px; margin: auto; }
+    .card {
+      background: #fcfdf9;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 42px);
+      box-shadow: 0 16px 40px #213c2810;
+    }
+    h1 { margin: 0; font: 700 clamp(2.4rem, 8vw, 4.2rem)/1 Georgia, serif; letter-spacing: -.055em; }
+    .summary { color: #4a6054; margin: 14px 0 28px; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; }
+    form label { flex-basis: 100%; font-weight: 650; }
+    input[type=text] {
+      flex: 1 1 170px;
+      min-width: 0;
+      border: 1px solid #aebfb2;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font: inherit;
+      background: white;
+      color: inherit;
+    }
+    button { font: inherit; cursor: pointer; }
+    .add {
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      padding: 12px 20px;
+      font-weight: 650;
+    }
+    .add:hover { background: #194533; }
+    :focus-visible { outline: 3px solid #8a4c13; outline-offset: 3px; }
+    ul { list-style: none; padding: 0; margin: 24px 0 0; }
+    li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+    li label { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
+    li span { overflow-wrap: anywhere; }
+    input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+    input:checked + span { text-decoration: line-through; color: #566a5d; }
+    .remove { border: 1px solid transparent; border-radius: 8px; background: transparent; padding: 6px 8px; color: #923d31; }
+    .remove:hover { border-color: #e0b0aa; background: #f9eeeb; }
+    .empty { color: #4a6054; margin: 24px 0 0; border-top: 1px solid var(--border); padding-top: 16px; }
+    .note { margin: 16px 6px 0; font-size: .9rem; color: #43584c; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">Les tâches de Thomas</h1>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <form>
+        <label for="task">Nouvelle tâche</label>
+        <input id="task" type="text" placeholder="Ex. vérifier mon déploiement" maxlength="120" required>
+        <button class="add" type="submit">Ajouter</button>
+      </form>
+      <p class="empty">Ta liste est vide. Ajoute une tâche pour commencer.</p>
+      <ul aria-label="Liste de tâches"></ul>
+    </section>
+    <p class="note" id="storage-note">Tes tâches sont enregistrées dans ce navigateur.</p>
+  </main>
+  <script>
+    const storageKey = 'taches-thomas-v1';
+    const form = document.querySelector('form');
+    const taskInput = document.querySelector('#task');
+    const list = document.querySelector('ul');
+    const empty = document.querySelector('.empty');
+    const summary = document.querySelector('#summary');
+    const storageNote = document.querySelector('#storage-note');
+    let tasks = [];
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      if (Array.isArray(saved)) {
+        tasks = saved.filter(task => task && typeof task.text === 'string' && typeof task.done === 'boolean');
+      }
+    } catch {
+      storageNote.textContent = 'Les tâches enregistrées sont indisponibles pour le moment.';
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(tasks));
+        storageNote.textContent = 'Tes tâches sont enregistrées dans ce navigateur.';
+      } catch {
+        storageNote.textContent = 'Enregistrement indisponible. Garde cette page ouverte pour conserver tes tâches.';
+      }
+    }
+
+    function updateSummary() {
+      const remaining = tasks.filter(task => !task.done).length;
+      summary.textContent = remaining < 2 ? `${remaining} tâche à faire` : `${remaining} tâches à faire`;
+      empty.hidden = tasks.length > 0;
+    }
+
+    function addRow(task) {
+      const row = document.createElement('li');
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      const text = document.createElement('span');
+      const remove = document.createElement('button');
+
+      checkbox.type = 'checkbox';
+      checkbox.checked = task.done;
+      text.textContent = task.text;
+      label.append(checkbox, text);
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = 'Supprimer';
+      remove.setAttribute('aria-label', `Supprimer ${task.text}`);
+
+      checkbox.addEventListener('change', () => {
+        task.done = checkbox.checked;
+        save();
+        updateSummary();
+      });
+      remove.addEventListener('click', () => {
+        const nextFocus = row.nextElementSibling?.querySelector('button') ??
+          row.previousElementSibling?.querySelector('button') ?? taskInput;
+        tasks = tasks.filter(existing => existing !== task);
+        row.remove();
+        save();
+        updateSummary();
+        nextFocus.focus();
+      });
+
+      row.append(label, remove);
+      list.append(row);
+    }
+
+    taskInput.addEventListener('input', () => taskInput.setCustomValidity(''));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = taskInput.value.trim();
+      if (!text) {
+        taskInput.setCustomValidity('Saisis le nom de la tâche.');
+        taskInput.reportValidity();
+        return;
+      }
+      const task = { text, done: false };
+      tasks.push(task);
+      addRow(task);
+      save();
+      updateSummary();
+      form.reset();
+      taskInput.focus();
+    });
+
+    tasks.forEach(addRow);
+    updateSummary();
+  </script>
+</body>
+</html>

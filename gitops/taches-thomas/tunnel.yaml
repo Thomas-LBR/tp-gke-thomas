@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tunnel-taches-thomas
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tunnel-taches-thomas
+  template:
+    metadata:
+      labels:
+        app: tunnel-taches-thomas
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cloudflared
+          image: cloudflare/cloudflared:2026.12.0
+          args:
+            - tunnel
+            - --no-autoupdate
+            - --url
+            - http://taches-thomas.taches-thomas.svc.cluster.local:80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

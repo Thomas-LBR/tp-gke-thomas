@@ -8,6 +8,8 @@ Les variables Terraform sont chargées depuis `01-terraform/etult.auto.tfvars`. 
 
 L’installation conserve le chart Helm `10.20.12` et utilise l’image Argo CD [`v3.6.7`](https://github.com/argoproj/argo-cd/releases/tag/v3.6.7), qui inclut les correctifs de sécurité de la branche `3.6`.
 
+La seconde application Argo CD, `taches-thomas`, sert une liste de tâches avec NGINX dans son propre namespace. La page se trouve dans [`gitops/taches-thomas/index.html`](gitops/taches-thomas/index.html). Kustomize l’intègre dans une ConfigMap montée par le Deployment. Les tâches sont conservées dans le navigateur. L’URL HTTPS temporaire se trouve dans les logs de `kubectl -n taches-thomas logs deploy/tunnel-taches-thomas`.
+
 1. Créer un cluster GKE Autopilot avec Terraform, dans un projet GCP partagé
 2. Installer Argo CD (Helm)
 3. Déployer Cloudflare Tunnel avec Argo CD
