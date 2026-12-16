@@ -6,6 +6,8 @@ Le code étudiant est `etult` et l’index attribué est `2`. Le projet partagé
 
 Les variables Terraform sont chargées depuis `01-terraform/etult.auto.tfvars`. Dans `01-terraform`, initialisez le backend avec `terraform init -backend-config=etult.gcs.tfbackend` puis exécutez `terraform plan -out=tfplan`. L’application Argo CD `cloudflared` utilise les Quick Tunnels de l’annexe B, et `demo-app` déploie podinfo avec un message personnalisé.
 
+L’installation conserve le chart Helm `10.20.12` et utilise l’image Argo CD [`v3.6.7`](https://github.com/argoproj/argo-cd/releases/tag/v3.6.7), qui inclut les correctifs de sécurité de la branche `3.6`.
+
 1. Créer un cluster GKE Autopilot avec Terraform, dans un projet GCP partagé
 2. Installer Argo CD (Helm)
 3. Déployer Cloudflare Tunnel avec Argo CD

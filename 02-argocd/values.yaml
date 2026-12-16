@@ -3,6 +3,9 @@
 # (on paie les ressources demandees par les pods, donc on les fixe nous-memes).
 
 global:
+  image:
+    # Correctifs de sécurité de la branche Argo CD 3.6.
+    tag: v3.6.7
   # Remplace a l'installation par --set global.domain=argocd.<votre-domaine>
   domain: argocd.example.com
 
